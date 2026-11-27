@@ -31,8 +31,10 @@ let canvas;
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     setupNavigation();
+    setupQuickActions();
     setupForms();
     initSignaturePad();
+    updateHeroGreeting();
     
     focusPrimaryInput('dashboard');
     setupSerialSuggestions();
@@ -45,6 +47,17 @@ document.addEventListener('DOMContentLoaded', () => {
         renderMockData();
     }
 });
+
+function updateHeroGreeting() {
+    const el = document.getElementById('hero-greeting');
+    if (!el) return;
+    const hr = new Date().getHours();
+    let text = 'สวัสดี, งานศูนย์คอมฯ! ☀️';
+    if (hr >= 5 && hr < 12) text = 'สวัสดีตอนเช้า, งานศูนย์คอมฯ! ☀️';
+    else if (hr >= 12 && hr < 17) text = 'สวัสดีตอนบ่าย, งานศูนย์คอมฯ! 🌤️';
+    else text = 'สวัสดีตอนเย็น, งานศูนย์คอมฯ! 🌙';
+    el.textContent = text;
+}
 
 // Theme Management
 function initTheme() {
@@ -66,8 +79,17 @@ function updateThemeIcon(theme) {
     if (icon) icon.className = theme === 'dark' ? 'ph ph-sun' : 'ph ph-moon';
 }
 
+const PAGE_TITLES = {
+    dashboard: 'ภาพรวมสต๊อก',
+    receive: 'รับหมึกเข้าสต๊อก',
+    issue: 'เบิกหมึกออกไปใช้งาน',
+    summary: 'สรุปยอดใช้งาน',
+    archive: 'คลังประวัติเก่า'
+};
+
 // Navigation
 function setupNavigation() {
+    const pageTitle = document.getElementById('page-title');
     navLinks.forEach(link => {
         link.addEventListener('click', () => {
             navLinks.forEach(l => l.classList.remove('active'));
@@ -76,6 +98,9 @@ function setupNavigation() {
             link.classList.add('active');
             const targetId = link.getAttribute('data-target');
             document.getElementById(targetId).classList.add('active');
+            if (pageTitle && PAGE_TITLES[targetId]) {
+                pageTitle.textContent = PAGE_TITLES[targetId];
+            }
             
             if (targetId === 'issue' && typeof window.resizeSignatureCanvas === 'function') {
                 setTimeout(window.resizeSignatureCanvas, 50);
@@ -83,6 +108,39 @@ function setupNavigation() {
             focusPrimaryInput(targetId);
         });
     });
+}
+
+function setupQuickActions() {
+    document.querySelectorAll('[data-nav-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-nav-jump');
+            const navItem = document.querySelector(`.nav-links li[data-target="${target}"]`);
+            if (navItem) navItem.click();
+        });
+    });
+
+    const btnOpenStockQuick = document.getElementById('btn-open-stock-quick');
+    if (btnOpenStockQuick) {
+        btnOpenStockQuick.addEventListener('click', () => openStockModal(inventoryData));
+    }
+
+    const searchInput = document.getElementById('dashboard-search');
+    if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+            const q = e.target.value.trim().toLowerCase();
+            const source = window.currentRecentActivity || [];
+            if (!q) {
+                renderActivityTable(source);
+                return;
+            }
+            const filtered = source.filter(row => {
+                const hay = [row.model, row.serial, row.room, row.signer, row.receiver]
+                    .filter(Boolean).join(' ').toLowerCase();
+                return hay.includes(q);
+            });
+            renderActivityTable(filtered, source);
+        });
+    }
 }
 
 function focusPrimaryInput(sectionId) {
@@ -489,8 +547,7 @@ function hideLoader() { if (loader) loader.classList.add('hidden'); }
 // Rendering
 function renderDashboard(data) {
     const grid = document.getElementById('stats-grid');
-    const tableBody = document.getElementById('activity-table-body');
-    if (!grid || !tableBody) return;
+    if (!grid) return;
     
     const totalReceived = data.allRows.length;
     const totalIssued = data.allRows.filter(r => r.dateIssued !== "").length;
@@ -510,28 +567,61 @@ function renderDashboard(data) {
     }
 
     grid.innerHTML = `
-        <div class="stat-card glass-panel" id="card-instock" style="cursor: pointer;">
+        <div class="stat-card kpi-mint" id="card-instock" style="cursor: pointer;">
+            <div class="kpi-top">
+                <div class="kpi-squircle"><i class="ph-fill ph-package"></i></div>
+                <span class="kpi-hint">คลิกดูรายละเอียด</span>
+            </div>
             <div class="stat-title">คงเหลือในสต๊อก (รวม)</div>
-            <div class="stat-value" style="color: var(--primary-color);">${inStock}</div>
+            <div class="stat-value">${inStock}</div>
+            <div class="stat-sub">กล่องพร้อมเบิกใช้งาน</div>
         </div>
-        <div class="stat-card glass-panel">
+        <div class="stat-card kpi-coral">
+            <div class="kpi-top">
+                <div class="kpi-squircle"><i class="ph-fill ph-box-arrow-down"></i></div>
+                <span class="kpi-hint">สะสม</span>
+            </div>
             <div class="stat-title">รับเข้าทั้งหมด</div>
-            <div class="stat-value" style="color: var(--secondary-color);">${totalReceived}</div>
+            <div class="stat-value">${totalReceived}</div>
+            <div class="stat-sub">รายการรับเข้าสต๊อก</div>
         </div>
-        <div class="stat-card glass-panel">
+        <div class="stat-card kpi-butter">
+            <div class="kpi-top">
+                <div class="kpi-squircle"><i class="ph-fill ph-box-arrow-up"></i></div>
+                <span class="kpi-hint">เบิกจ่าย</span>
+            </div>
             <div class="stat-title">เบิกออกทั้งหมด</div>
-            <div class="stat-value" style="color: var(--warning-color);">${totalIssued}</div>
+            <div class="stat-value">${totalIssued}</div>
+            <div class="stat-sub">รายการที่เบิกออกแล้ว</div>
         </div>
-        <div class="stat-card glass-panel">
+        <div class="stat-card kpi-ice">
+            <div class="kpi-top">
+                <div class="kpi-squircle"><i class="ph-fill ph-crown"></i></div>
+                <span class="kpi-hint">Top Stock</span>
+            </div>
             <div class="stat-title">รุ่นที่มีมากที่สุด</div>
-            <div class="stat-value" style="font-size: 24px;">${topModel}</div>
-            <div class="stat-title">คงเหลือ: ${topModelStock}</div>
+            <div class="stat-value" style="font-size: 21px; word-break: break-word;">${topModel}</div>
+            <div class="stat-sub">คงเหลือ: ${topModelStock} กล่อง</div>
         </div>
     `;
 
-    if (data.recentActivity && data.recentActivity.length > 0) {
-        window.currentRecentActivity = data.recentActivity;
-        tableBody.innerHTML = data.recentActivity.map((row, index) => {
+    window.currentRecentActivity = data.recentActivity || [];
+    renderActivityTable(window.currentRecentActivity);
+    renderBarChart(stockByModel);
+    renderColorDonutChart(data.allRows);
+
+    const cardInstock = document.getElementById('card-instock');
+    if (cardInstock) cardInstock.addEventListener('click', () => openStockModal(data.allRows));
+}
+
+function renderActivityTable(rows, fullSource) {
+    const tableBody = document.getElementById('activity-table-body');
+    if (!tableBody) return;
+    const sourceList = fullSource || rows;
+
+    if (rows && rows.length > 0) {
+        tableBody.innerHTML = rows.map((row) => {
+            const originalIndex = sourceList.indexOf(row);
             const isIssued = row.dateIssued !== "";
             const date = isIssued ? row.dateIssued : row.dateReceived;
             const typeClass = isIssued ? 'issue' : 'receive';
@@ -546,21 +636,108 @@ function renderDashboard(data) {
                 signerHtml = row.receiver;
             }
 
-            return `<tr class="clickable-row" onclick="openTxModal(${index})">
+            return `<tr class="clickable-row" onclick="openTxModal(${originalIndex})">
                 <td>${date}</td>
                 <td><span class="badge ${typeClass}">${typeText}</span></td>
-                <td>${row.model}</td>
+                <td><strong>${row.model}</strong></td>
                 <td>${row.serial}</td>
                 <td>${row.room || '-'}</td>
                 <td>${signerHtml}</td>
             </tr>`;
         }).join('');
     } else {
-        tableBody.innerHTML = `<tr><td colspan="6" style="text-align: center;">ไม่มีข้อมูล</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-light); padding: 28px;">ไม่พบรายการที่ตรงกัน</td></tr>`;
+    }
+}
+
+function renderBarChart(stockByModel) {
+    const container = document.getElementById('model-bar-chart');
+    if (!container) return;
+
+    const entries = Object.entries(stockByModel)
+        .map(([model, c]) => ({ model, stock: Math.max(0, c.received - c.issued), received: c.received }))
+        .sort((a, b) => b.stock - a.stock || b.received - a.received)
+        .slice(0, 6);
+
+    if (entries.length === 0) {
+        container.innerHTML = '<div class="empty-chart-msg">ยังไม่มีข้อมูลสต๊อก</div>';
+        return;
     }
 
-    const cardInstock = document.getElementById('card-instock');
-    if (cardInstock) cardInstock.addEventListener('click', () => openStockModal(data.allRows));
+    const maxVal = Math.max(...entries.map(e => e.stock), 1);
+    const barColors = ['#EE8A62', '#F5C26B', '#6F9E8B', '#8EB8D8', '#B6A8D9', '#F4A381'];
+
+    container.innerHTML = entries.map((item, idx) => {
+        const pct = Math.max(8, Math.round((item.stock / maxVal) * 100));
+        const color = barColors[idx % barColors.length];
+        return `
+            <div class="bar-col" title="${item.model}: คงเหลือ ${item.stock} กล่อง">
+                <span class="bar-value">${item.stock}</span>
+                <div class="bar-track">
+                    <div class="bar-fill" style="height: ${pct}%; background: ${color};"></div>
+                </div>
+                <span class="bar-label">${item.model}</span>
+            </div>
+        `;
+    }).join('');
+}
+
+function renderColorDonutChart(allRows) {
+    const container = document.getElementById('color-donut-chart');
+    if (!container) return;
+
+    const unissued = (allRows || []).filter(r => r.dateIssued === "" || r.dateIssued === null);
+    if (unissued.length === 0) {
+        container.innerHTML = '<div class="empty-chart-msg">ไม่มีหมึกคงเหลือในสต๊อก</div>';
+        return;
+    }
+
+    const counts = { C: 0, M: 0, Y: 0, B: 0, Other: 0 };
+    unissued.forEach(item => {
+        const m = String(item.model || '').trim().toUpperCase();
+        if (/\bC$/.test(m) || m.includes('CYAN')) counts.C++;
+        else if (/\bM$/.test(m) || m.includes('MAGENTA')) counts.M++;
+        else if (/\bY$/.test(m) || m.includes('YELLOW')) counts.Y++;
+        else if (/\bB$/.test(m) || /\bK$/.test(m) || m.includes('BLK') || m.includes('BLACK')) counts.B++;
+        else counts.Other++;
+    });
+
+    const segments = [
+        { label: 'Cyan (C)', count: counts.C, color: '#8EB8D8' },
+        { label: 'Magenta (M)', count: counts.M, color: '#EE8A62' },
+        { label: 'Yellow (Y)', count: counts.Y, color: '#F5C26B' },
+        { label: 'Black (B/K)', count: counts.B, color: '#6F9E8B' },
+        { label: 'อื่นๆ', count: counts.Other, color: '#B6A8D9' }
+    ].filter(s => s.count > 0);
+
+    const total = unissued.length;
+    let acc = 0;
+    const stops = segments.map(s => {
+        const start = (acc / total) * 100;
+        acc += s.count;
+        const end = (acc / total) * 100;
+        return `${s.color} ${start.toFixed(1)}% ${end.toFixed(1)}%`;
+    }).join(', ');
+
+    container.innerHTML = `
+        <div class="donut-ring" style="background: conic-gradient(${stops});">
+            <div class="donut-hole">
+                <span class="donut-total">${total}</span>
+                <span class="donut-caption">กล่อง</span>
+            </div>
+        </div>
+        <div class="donut-legend">
+            ${segments.map(s => `
+                <div class="legend-item">
+                    <span class="legend-left">
+                        <span class="legend-dot" style="background: ${s.color};"></span>
+                        <span>${s.label}</span>
+                    </span>
+                    <span class="legend-pct">${Math.round((s.count / total) * 100)}%</span>
+                </div>
+            `).join('')}
+        </div>
+    `;
 }
 
 function setupSerialSuggestions() {

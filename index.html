@@ -25,63 +25,169 @@
 <body>
     <div class="app-container">
         <!-- Sidebar / Navigation -->
-        <nav class="sidebar glass-panel">
-            <div class="logo">
-                <i class="ph-fill ph-drop"></i>
-                <h2>รับ-เบิก หมึก<br>งานศูนย์คอมฯ</h2>
+        <nav class="sidebar clay-sidebar">
+            <div class="sidebar-top">
+                <div class="logo">
+                    <div class="logo-avatar">
+                        <i class="ph-fill ph-drop"></i>
+                    </div>
+                    <div class="logo-text">
+                        <span class="logo-greeting">สวัสดี! 👋</span>
+                        <h2>งานศูนย์คอมฯ</h2>
+                    </div>
+                </div>
+                <ul class="nav-links">
+                    <li class="active" data-target="dashboard">
+                        <i class="ph-fill ph-squares-four"></i>
+                        <span>ภาพรวมสต๊อก</span>
+                    </li>
+                    <li data-target="receive">
+                        <i class="ph-fill ph-box-arrow-down"></i>
+                        <span>รับหมึกเข้า</span>
+                    </li>
+                    <li data-target="issue">
+                        <i class="ph-fill ph-box-arrow-up"></i>
+                        <span>เบิกหมึกออก</span>
+                    </li>
+                    <li data-target="summary">
+                        <i class="ph-fill ph-chart-bar"></i>
+                        <span>สรุปยอดใช้งาน</span>
+                    </li>
+                    <li data-target="archive">
+                        <i class="ph-fill ph-archive"></i>
+                        <span>คลังประวัติเก่า</span>
+                    </li>
+                </ul>
             </div>
-            <ul class="nav-links">
-                <li class="active" data-target="dashboard">
-                    <i class="ph ph-squares-four"></i>
-                    <span>ภาพรวมสต๊อก (Dashboard)</span>
-                </li>
-                <li data-target="receive">
-                    <i class="ph ph-box-arrow-down"></i>
-                    <span>รับหมึกเข้า (Receive)</span>
-                </li>
-                <li data-target="issue">
-                    <i class="ph ph-box-arrow-up"></i>
-                    <span>เบิกหมึกออก (Issue)</span>
-                </li>
-                <li data-target="summary">
-                    <i class="ph ph-chart-bar"></i>
-                    <span>สรุปยอดใช้งาน (Summary)</span>
-                </li>
-                <li data-target="archive">
-                    <i class="ph ph-archive"></i>
-                    <span>คลังประวัติเก่า (Archives)</span>
-                </li>
-            </ul>
+
+            <!-- Sidebar Promo / Quick Action Card -->
+            <div class="sidebar-promo-card">
+                <div class="promo-icon-3d">
+                    <i class="ph-fill ph-printer"></i>
+                </div>
+                <h4>เบิกหมึกด่วน</h4>
+                <p>สแกน Serial เครื่องพิมพ์และเซ็นรับได้ทันที</p>
+                <button type="button" class="btn-clay-coral btn-sm-pill" data-nav-jump="issue">
+                    เบิกหมึกเลย
+                </button>
+            </div>
         </nav>
 
         <!-- Main Content Area -->
         <main class="main-content">
-            <header class="glass-panel">
-                <h1>ระบบจัดการสต๊อกหมึกพิมพ์</h1>
-                <div class="header-actions">
-                    <button id="theme-toggle" class="icon-btn" title="Toggle Theme">
-                        <i class="ph ph-moon"></i>
-                    </button>
-                    <button id="refresh-btn" class="icon-btn" title="Refresh Data">
-                        <i class="ph ph-arrows-clockwise"></i>
-                    </button>
+            <header class="top-header">
+                <div class="header-title-group">
+                    <h1 id="page-title">ภาพรวมสต๊อก</h1>
+                    <span class="header-subtitle">ระบบจัดการสต๊อกหมึกพิมพ์ งานศูนย์คอมฯ</span>
+                </div>
+                <div class="header-right">
+                    <div class="search-pill">
+                        <i class="ph ph-magnifying-glass"></i>
+                        <input type="text" id="dashboard-search" placeholder="ค้นหารุ่นหมึก, Serial, ห้อง...">
+                    </div>
+                    <div class="header-actions">
+                        <button id="theme-toggle" class="icon-btn clay-icon-btn" title="สลับโหมดสี">
+                            <i class="ph ph-moon"></i>
+                        </button>
+                        <button id="refresh-btn" class="icon-btn clay-icon-btn" title="รีเฟรชข้อมูล">
+                            <i class="ph ph-arrows-clockwise"></i>
+                        </button>
+                    </div>
                 </div>
             </header>
 
             <div class="content-area">
                 <!-- Dashboard Section -->
                 <section id="dashboard" class="page-section active">
-                    <div class="stats-grid" id="stats-grid">
-                        <!-- Stats cards will be injected here via JS -->
-                        <div class="stat-card glass-panel skeleton"></div>
-                        <div class="stat-card glass-panel skeleton"></div>
-                        <div class="stat-card glass-panel skeleton"></div>
-                        <div class="stat-card glass-panel skeleton"></div>
+                    <!-- Row 1: Hero Welcome Banner -->
+                    <div class="hero-banner clay-card">
+                        <div class="hero-illus hero-illus-left" aria-hidden="true">
+                            <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="20" y="42" width="80" height="52" rx="16" fill="#FFF9F0"/>
+                                <rect x="20" y="42" width="80" height="52" rx="16" stroke="#F0D9C5" stroke-width="3"/>
+                                <rect x="34" y="22" width="52" height="24" rx="8" fill="#DCEAF4"/>
+                                <rect x="42" y="28" width="36" height="4" rx="2" fill="#8EB8D8"/>
+                                <rect x="42" y="35" width="24" height="4" rx="2" fill="#8EB8D8"/>
+                                <rect x="32" y="68" width="56" height="32" rx="8" fill="#D9EDE2"/>
+                                <circle cx="82" cy="54" r="5" fill="#EE8A62"/>
+                                <circle cx="68" cy="54" r="3.5" fill="#6F9E8B"/>
+                                <rect x="40" y="76" width="40" height="4" rx="2" fill="#6F9E8B" opacity="0.5"/>
+                                <rect x="40" y="84" width="28" height="4" rx="2" fill="#6F9E8B" opacity="0.5"/>
+                            </svg>
+                        </div>
+                        <div class="hero-content">
+                            <h2 id="hero-greeting">สวัสดี, งานศูนย์คอมฯ! ☀️</h2>
+                            <p>ติดตามยอดหมึกคงเหลือ รับเข้าสต๊อก และเบิกจ่ายพร้อมลายเซ็นดิจิทัล</p>
+                            <div class="hero-cta-group">
+                                <button type="button" class="btn-clay-coral" data-nav-jump="receive">
+                                    <i class="ph-fill ph-plus-circle"></i>
+                                    <span>รับหมึกเข้า</span>
+                                </button>
+                                <button type="button" class="btn-clay-sage" data-nav-jump="issue">
+                                    <i class="ph-fill ph-paper-plane-tilt"></i>
+                                    <span>เบิกหมึกออก</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="hero-illus hero-illus-right" aria-hidden="true">
+                            <svg viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M36 68H74L68 94C67.4 96.4 65.2 98 62.7 98H47.3C44.8 98 42.6 96.4 42 94L36 68Z" fill="#EE8A62"/>
+                                <rect x="32" y="60" width="46" height="10" rx="5" fill="#F4A381"/>
+                                <path d="M55 60C55 44 40 34 32 24C44 24 54 32 55 46C56 32 66 24 78 24C70 34 55 44 55 60Z" fill="#6F9E8B"/>
+                                <path d="M55 60C55 46 55 24 55 16C62 24 62 38 55 60Z" fill="#8CC0AA"/>
+                            </svg>
+                        </div>
                     </div>
 
-                    <div class="recent-activity glass-panel">
-                        <div class="section-header">
-                            <h3>รายการล่าสุด</h3>
+                    <!-- Row 2: 4 Color-Coded KPI Cards -->
+                    <div class="stats-grid" id="stats-grid">
+                        <!-- Stats cards will be injected here via JS -->
+                        <div class="stat-card clay-card skeleton"></div>
+                        <div class="stat-card clay-card skeleton"></div>
+                        <div class="stat-card clay-card skeleton"></div>
+                        <div class="stat-card clay-card skeleton"></div>
+                    </div>
+
+                    <!-- Row 3: Analytics Bento Grid (Bar Chart + Donut Chart) -->
+                    <div class="analytics-grid">
+                        <div class="chart-card clay-card">
+                            <div class="card-header-row">
+                                <div>
+                                    <h3>ภาพรวมสต๊อกตามรุ่นหมึก</h3>
+                                    <p class="card-sub">เปรียบเทียบยอดรับเข้าและคงเหลือ</p>
+                                </div>
+                                <span class="pill-tag">Top 6 รุ่น</span>
+                            </div>
+                            <div class="bar-chart-container" id="model-bar-chart">
+                                <div class="empty-chart-msg">กำลังโหลดกราฟ...</div>
+                            </div>
+                        </div>
+
+                        <div class="chart-card clay-card">
+                            <div class="card-header-row">
+                                <div>
+                                    <h3>สัดส่วนสีหมึกในสต๊อก</h3>
+                                    <p class="card-sub">แยกตามรหัสสี CMYK</p>
+                                </div>
+                                <span class="pill-tag">คงเหลือ</span>
+                            </div>
+                            <div class="donut-chart-wrapper" id="color-donut-chart">
+                                <div class="empty-chart-msg">กำลังโหลดสัดส่วน...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 4: Recent Activity Table -->
+                    <div class="recent-activity clay-card">
+                        <div class="card-header-row">
+                            <div>
+                                <h3>รายการเคลื่อนไหวล่าสุด</h3>
+                                <p class="card-sub">คลิกที่แถวเพื่อดูรายละเอียดและลายเซ็นต์</p>
+                            </div>
+                            <button type="button" class="btn-outline-pill" id="btn-open-stock-quick">
+                                <i class="ph ph-package"></i>
+                                <span>ดูของคงเหลือ</span>
+                            </button>
                         </div>
                         <div class="table-responsive">
                             <table class="data-table">
@@ -103,6 +209,22 @@
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+
+                    <!-- Row 5: Footer Discovery Banner -->
+                    <div class="footer-banner clay-card">
+                        <div class="footer-banner-left">
+                            <div class="promo-star-3d">
+                                <i class="ph-fill ph-sparkle"></i>
+                            </div>
+                            <div>
+                                <h4>สรุปยอดการใช้งานแยกตามห้อง ✨</h4>
+                                <p>ดูสถิติการเบิกหมึกของแต่ละแผนกและพิมพ์รายงานได้ทันที</p>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-clay-sage" data-nav-jump="summary">
+                            ดูรายงานสรุป
+                        </button>
                     </div>
                 </section>
 
