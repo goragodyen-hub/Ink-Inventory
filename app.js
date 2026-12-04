@@ -42,6 +42,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (SCRIPT_URL && !SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
         fetchData();
         fetchSheetList(); // Added this
+        // Auto-refresh dashboard data silently every 30 seconds (like LoginSystem)
+        setInterval(() => fetchData(true), 30000);
     } else {
         showToast("Welcome! Please set your Google Apps Script URL in app.js", "info");
         renderMockData();
@@ -278,7 +280,7 @@ function setupForms() {
         await submitIssue(serial, model, room, signatureBase64);
     });
 
-    refreshBtn.addEventListener('click', fetchData);
+    refreshBtn.addEventListener('click', () => fetchData(false));
     if (document.querySelector('.toast-close')) {
         document.querySelector('.toast-close').addEventListener('click', () => toast.classList.remove('show'));
     }
@@ -379,8 +381,8 @@ function checkSignatureAndEnableSubmit() {
 }
 
 // API Calls
-async function fetchData() {
-    showLoader();
+async function fetchData(silent = false) {
+    if (!silent) showLoader();
     try {
         const response = await fetch(`${SCRIPT_URL}?action=getData`);
         const result = await response.json();
@@ -388,13 +390,18 @@ async function fetchData() {
             inventoryData = result.allRows;
             renderDashboard(result);
             renderSummaryReport(); // Added this
+            const lastUpdateEl = document.getElementById('last-update');
+            if (lastUpdateEl) {
+                const now = new Date();
+                lastUpdateEl.textContent = `อัปเดตล่าสุด ${now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+            }
         } else {
-            showToast("Failed: " + result.message, "error");
+            if (!silent) showToast("Failed: " + result.message, "error");
         }
     } catch (error) {
-        showToast("Network error.", "error");
+        if (!silent) showToast("Network error.", "error");
     } finally {
-        hideLoader();
+        if (!silent) hideLoader();
     }
 }
 

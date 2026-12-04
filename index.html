@@ -78,7 +78,7 @@
             <header class="top-header">
                 <div class="header-title-group">
                     <h1 id="page-title">ภาพรวมสต๊อก</h1>
-                    <span class="header-subtitle">ระบบจัดการสต๊อกหมึกพิมพ์ งานศูนย์คอมฯ</span>
+                    <span class="header-subtitle">ระบบจัดการสต๊อกหมึกพิมพ์ งานศูนย์คอมฯ • <span id="last-update">กำลังเชื่อมต่อ...</span></span>
                 </div>
                 <div class="header-right">
                     <div class="search-pill">
@@ -516,13 +516,44 @@
         }
     </style>
 
-    <!-- PWA: Service Worker Registration -->
+    <!-- PWA: Service Worker Registration & Auto-Update -->
     <script>
-        // ลงทะเบียน Service Worker
+        // ลงทะเบียน Service Worker พร้อมระบบ Auto-Update
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
+                let refreshing = false;
+                const hadController = Boolean(navigator.serviceWorker.controller);
+
+                navigator.serviceWorker.addEventListener('controllerchange', () => {
+                    if (hadController && !refreshing) {
+                        refreshing = true;
+                        window.location.reload();
+                    }
+                });
+
                 navigator.serviceWorker.register('./sw.js')
-                    .then(reg => console.log('[PWA] Service Worker registered:', reg.scope))
+                    .then(registration => {
+                        console.log('[PWA] Service Worker registered:', registration.scope);
+
+                        // ตรวจสอบอัปเดตทันทีและทุกๆ 5 นาที
+                        registration.update();
+                        setInterval(() => registration.update(), 5 * 60 * 1000);
+                        document.addEventListener('visibilitychange', () => {
+                            if (document.visibilityState === 'visible') registration.update();
+                        });
+
+                        registration.addEventListener('updatefound', () => {
+                            const newWorker = registration.installing;
+                            if (!newWorker) return;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'activated') {
+                                    if (typeof showToast === 'function') {
+                                        showToast('แอปอัปเดตเวอร์ชั่นใหม่แล้ว!', 'success');
+                                    }
+                                }
+                            });
+                        });
+                    })
                     .catch(err => console.warn('[PWA] Service Worker registration failed:', err));
             });
         }

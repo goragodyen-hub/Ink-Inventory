@@ -3,7 +3,7 @@
 //  Strategy: Cache-First for assets, Network-First for API
 // ============================================================
 
-const CACHE_NAME = 'ink-inventory-v1';
+const CACHE_NAME = 'ink-inventory-v2';
 
 // ไฟล์ที่จะ cache ไว้ใช้ offline
 const ASSETS_TO_CACHE = [
@@ -92,35 +92,27 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // ---- Static assets → Cache-First ----
+  // ---- Static assets → Network-First (auto-update) with Cache fallback ----
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        // ✅ มีใน cache → ส่งกลับทันที (เร็วมาก)
-        return cachedResponse;
-      }
-
-      // ❌ ไม่มีใน cache → ดึงจาก network แล้ว cache ไว้
-      return fetch(event.request)
-        .then((networkResponse) => {
-          // cache เฉพาะ response ที่สำเร็จ (200 OK)
-          if (networkResponse && networkResponse.status === 200 && networkResponse.type !== 'opaque') {
-            const responseToCache = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseToCache);
-            });
-          }
-          return networkResponse;
-        })
-        .catch(() => {
-          // ถ้า network ล้มเหลว และไม่มี cache → แสดงหน้า offline fallback
-          // (เกิดขึ้นกับไฟล์ที่ไม่ได้ pre-cache เช่น รูปจาก CDN)
+    fetch(event.request)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200 && networkResponse.type !== 'opaque') {
+          const responseToCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseToCache);
+          });
+        }
+        return networkResponse;
+      })
+      .catch(() => {
+        return caches.match(event.request).then((cachedResponse) => {
+          if (cachedResponse) return cachedResponse;
           return new Response(
             '<h1>📵 ออฟไลน์</h1><p>ไม่สามารถโหลดเนื้อหาได้ในขณะนี้</p>',
             { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
           );
         });
-    })
+      })
   );
 });
 
